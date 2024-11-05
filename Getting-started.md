@@ -95,18 +95,32 @@ export default definePage(({ ctx }) => {
 ```
 #### _layout.tsx
 ```ts
+import {
+	createScript,
+	createStyle,
+} from "@fresh-bun/routing/pages/client-helper";
 import { defineLayout } from "@fresh-bun/routing/pages/layout-provider";
 
-export default defineLayout(({ children }) => {
+const Style = createStyle(import.meta.resolve("../styles/style.css"));
+const Script = createScript(import.meta.resolve("../client/index"));
+
+export default defineLayout(({ children, head }) => {
   return (
     <html lang="en">
       <head>
-        <title>My App</title>
+        <meta charSet="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {head}
+        <title>My Title</title>
+        <Style />
+        <Script />
       </head>
       <body>{children}</body>
     </html>
   );
 });
+
+
 ```
 
 #### _error.tsx
