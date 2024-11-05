@@ -8,6 +8,8 @@ Setting up the project from very scratch is a bit involved process, however not 
 bun init
 ```
 - Follow the prompts.
+- Create a public folder
+  - Add favicon.ico file of your project here.
 - Add the dependencies
 ```bash
 bun add @fresh-bun/lib @fresh-bun/routing @fresh-bun/runtime
@@ -88,7 +90,7 @@ import LayoutProvider from "@fresh-bun/routing/pages/layout-provider";
 export default definePage(({ ctx }) => {
   return (
     <LayoutProvider ctx={ctx}>
-      <h1>Hello world</h1>
+      <h1 className={"text-3xl"}>Hello world</h1>
     </LayoutProvider>
   );
 });
@@ -96,8 +98,8 @@ export default definePage(({ ctx }) => {
 #### _layout.tsx
 ```ts
 import {
-	createScript,
-	createStyle,
+  createScript,
+  createStyle,
 } from "@fresh-bun/routing/pages/client-helper";
 import { defineLayout } from "@fresh-bun/routing/pages/layout-provider";
 
@@ -181,4 +183,20 @@ Should have output something looking like this:
 Open your browser and enter http://localhost:3000
 
 <img width="424" alt="image" src="https://github.com/user-attachments/assets/ac6c096b-f68c-4354-bc12-4058c1bab321">
+
+## Building for production
+
+Although Bun can run typescript we do require bundling for production use case. This is mainly to avoid having to have node_modules folder in the production making the build small.
+
+```bash
+bun run build
+```
+Note that the command is `bun run build`, NOT the bun's built-in `bun build`
+
+Now dist folder is created.
+```bash
+cd dist
+bun run index.js
+```
+Open the browser and go to localhost:3000. You should see same output.
 
