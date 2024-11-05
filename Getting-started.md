@@ -1,0 +1,170 @@
+This is a bun runtime project, hence won't work without bun. Install bun first following the instruction here https://bun.sh/
+
+# Manual steps
+Setting up the project from very scratch is a bit involved process, however not that complicated.
+- Switch to the directory you want to start project in.
+- Run the bun init command
+```bash
+bun init
+```
+- Follow the prompts.
+- Add the dependencies
+```bash
+bun add @fresh-bun/lib @fresh-bun/routing @fresh-bun/runtime
+```
+- Add dev dependencies
+```bash
+bun add -D @fresh-bun/cli tailwindcss @biomejs/biome
+```
+- Now, open the project in the code editor e.g. vscode, and add following scripts to the package.json file:
+```json
+{
+...
+ "scripts": {
+    "dev": "fresh-bun dev .",
+    "build": "NODE_ENV=production fresh-bun build .",
+    "start": "bun run build && cd dist && NODE_ENV=production bun run index.js",
+    "lint:check": "bunx @biomejs/biome check .",
+    "lint": "bunx @biomejs/biome check --write .",
+    "format:check": "bunx @biomejs/biome format .",
+    "format": "bunx @biomejs/biome format --write ."
+  },
+...
+}
+```
+- Modify the tsconfig.json
+```json
+{
+ "compilerOptions": {
+    ...
+    "jsxImportSource": "preact",
+    ...
+  }
+}
+```
+## Setup the folder structure
+- Create "routes" folder
+  - Add following files:
+    - index.tsx
+    - _layout.tsx
+    - _error.tsx
+
+- Create "styles" folder
+  - Add "style.css" file
+
+- Create "client" folder
+  - Add "index.ts" file
+  - Create "islands" folder
+
+## File contents.
+Now that we have the skeleton of the project structure ready. Lets fill these files with contents.
+
+### Starting from the index.ts file in the project root.
+If you followed the instruction so far, bun automatically creates an index.ts file with the content `console.log("Hello via Bun!");`.
+Let's replace the content with following
+```ts
+import { FreshBun } from "@fresh-bun/runtime";
+
+const server = await FreshBun.create({ rootDir: import.meta.dir }).serve();
+console.log(`Server started at ${server.url}`);
+```
+
+### The style.css file
+Fresh-bun supports tailwind. Add following content to the file:
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+### Routes folder
+Now lets start modifying the files in the routes folder.
+
+#### index.tsx
+
+```ts
+import { definePage } from "@fresh-bun/routing/pages";
+import LayoutProvider from "@fresh-bun/routing/pages/layout-provider";
+
+export default definePage(({ ctx }) => {
+  return (
+    <LayoutProvider ctx={ctx}>
+      <h1>Hello world</h1>
+    </LayoutProvider>
+  );
+});
+```
+#### _layout.tsx
+```ts
+import { defineLayout } from "@fresh-bun/routing/pages/layout-provider";
+
+export default defineLayout(({ children }) => {
+  return (
+    <html lang="en">
+      <head>
+        <title>My App</title>
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+});
+```
+
+#### _error.tsx
+```ts
+import { definePage } from "@fresh-bun/routing/pages";
+import LayoutProvider from "@fresh-bun/routing/pages/layout-provider";
+
+export default definePage(({ ctx }) => {
+  return (
+    <LayoutProvider ctx={ctx}>
+      <h1 className={"text-error text-3xl"}>Error on this page</h1>
+    </LayoutProvider>
+  );
+});
+```
+
+Now we are almost ready. Final two steps.
+- Create tailwind.config.ts file in the project root.
+```ts
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./routes/**/*.{ts,tsx}",
+    "./client/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  safelist: [],
+  plugins: [],
+};
+```
+Final piece to bring it all together, add build.config.ts file with following content. 
+```ts
+import tailwindConfig from "./tailwind.config";
+
+const build = {
+  rootDir: import.meta.dir,
+  serverEntryPoint: "index.ts",
+  build: {
+    distFolder: "./dist",
+    minify: false,
+    tailwindConfig,
+  },
+};
+export default build;
+```
+Now we have successfully setup the project. It is time to test things out!
+
+```bash
+bun run dev
+```
+Should have output something looking like this:
+
+<img width="297" alt="image" src="https://github.com/user-attachments/assets/19dd1663-c84d-406b-adcf-1f531b007b1c">
+
+Open your browser and enter http://localhost:3000
+
+<img width="424" alt="image" src="https://github.com/user-attachments/assets/ac6c096b-f68c-4354-bc12-4058c1bab321">
+
