@@ -57,6 +57,8 @@ bun add -D @fresh-bun/cli tailwindcss @biomejs/biome
 - Create "client" folder
   - Add "index.ts" file
   - Create "islands" folder
+- Create file tailwind.config.ts
+- Create file build.config.ts
 
 ## File contents.
 Now that we have the skeleton of the project structure ready. Lets fill these files with contents.
@@ -65,6 +67,7 @@ Now that we have the skeleton of the project structure ready. Lets fill these fi
 If you followed the instruction so far, bun automatically creates an index.ts file with the content `console.log("Hello via Bun!");`.
 Let's replace the content with following
 ```ts
+// index.ts
 import { FreshBun } from "@fresh-bun/runtime";
 
 const server = await FreshBun.create({ rootDir: import.meta.dir }).serve();
@@ -74,6 +77,7 @@ console.log(`Server started at ${server.url}`);
 ### The style.css file
 Fresh-bun supports tailwind. Add following content to the file:
 ```css
+/* ./styles/style.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -84,6 +88,7 @@ Now lets start modifying the files in the routes folder.
 #### index.tsx
 
 ```ts
+// ./routes/index.tsx
 import { definePage } from "@fresh-bun/routing/pages";
 import LayoutProvider from "@fresh-bun/routing/pages/layout-provider";
 
@@ -97,6 +102,7 @@ export default definePage(({ ctx }) => {
 ```
 #### _layout.tsx
 ```ts
+// ./routes/_layout.tsx
 import {
   createScript,
   createStyle,
@@ -127,6 +133,7 @@ export default defineLayout(({ children, head }) => {
 
 #### _error.tsx
 ```ts
+// ./routes/_error.tsx
 import { definePage } from "@fresh-bun/routing/pages";
 import LayoutProvider from "@fresh-bun/routing/pages/layout-provider";
 
@@ -140,8 +147,9 @@ export default definePage(({ ctx }) => {
 ```
 
 Now we are almost ready. Final two steps.
-- Create tailwind.config.ts file in the project root.
+- In the tailwind.config.ts file at the project root.
 ```ts
+// tailwind.config.ts
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -156,8 +164,9 @@ export default {
   plugins: [],
 };
 ```
-Final piece to bring it all together, add build.config.ts file with following content. 
+Final piece to bring it all together, add the following content to build.config.ts
 ```ts
+// build.config.ts
 import tailwindConfig from "./tailwind.config";
 
 const build = {
@@ -186,17 +195,19 @@ Open your browser and enter http://localhost:3000
 
 ## Building for production
 
-Although Bun can run typescript we do require bundling for production use case. This is mainly to avoid having to have node_modules folder in the production making the build small.
+Although Bun can run typescript we do require bundling for production use case. This is mainly to avoid having to have node_modules folder in the production, hence making the size of deployed app small.
 
 ```bash
 bun run build
 ```
 Note that the command is `bun run build`, NOT the bun's built-in `bun build`
 
-Now dist folder is created.
+Now the `dist` folder is created.
 ```bash
 cd dist
 bun run index.js
 ```
 Open the browser and go to localhost:3000. You should see same output.
+
+To deploy the app to production, copy the dist folder and start index.js file as the server entry-point.
 
